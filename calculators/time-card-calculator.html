@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="light dark scroll-smooth">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Free Time Card Calculator | Calculate Payroll & Overtime Hours</title>
     <meta name="description" content="Calculate your weekly time card hours, regular pay, and overtime pay instantly. Features daily breakdown, FLSA rules, and printable reports.">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
     
     <!-- JSON-LD Schemas -->
     <script type="application/ld+json">
@@ -107,6 +114,12 @@
                             900: '#1e3a8a',
                             950: '#172554'
                         },
+                        canvas: 'rgb(var(--canvas) / <alpha-value>)',
+                        card: 'rgb(var(--card) / <alpha-value>)',
+                        text: 'rgb(var(--text) / <alpha-value>)',
+                        sub: 'rgb(var(--sub) / <alpha-value>)',
+                        border: 'rgb(var(--border) / <alpha-value>)',
+                        accent: 'rgb(var(--accent) / <alpha-value>)',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -124,10 +137,40 @@
             color-scheme: light;
             scrollbar-color: #cbd5e1 transparent;
             scrollbar-width: thin;
+            --canvas: 248 250 252;
+            --card: 255 255 255;
+            --text: 15 23 42;
+            --sub: 100 116 139;
+            --border: 226 232 240;
+            --accent: 37 99 235;
         }
         html.dark {
             color-scheme: dark;
             scrollbar-color: #475569 transparent;
+            --canvas: 11 15 25;
+            --card: 17 24 39;
+            --text: 249 250 251;
+            --sub: 156 163 175;
+            --border: 31 41 55;
+            --accent: 59 130 246;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.25s ease-out;
+        }
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 50;
         }
         ::-webkit-scrollbar {
             width: 8px;
@@ -311,12 +354,12 @@
                         <label class="block text-sm font-medium mb-2">Hourly Pay Rate</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-sub currency-symbol">$</span>
-                            <input type="number" id="hourly-rate" value="25.00" step="0.01" class="w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
+                            <input type="number" id="hourly-rate" value="25.00" step="0.01" class="w-full pl-8 pr-4 py-2 bg-canvas border border-border text-text rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
                         </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-2">Overtime Rule</label>
-                        <select id="overtime-rule" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
+                        <select id="overtime-rule" class="w-full px-4 py-2 bg-canvas border border-border text-text rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
                             <option value="40">Standard 1.5x (over 40 hrs/wk)</option>
                             <option value="daily_8">Daily 1.5x (over 8 hrs/day)</option>
                             <option value="none">No Overtime</option>
@@ -324,7 +367,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-2">Rounding Option</label>
-                        <select id="rounding-option" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
+                        <select id="rounding-option" class="w-full px-4 py-2 bg-canvas border border-border text-text rounded-lg focus:ring-2 focus:ring-accent outline-none transition">
                             <option value="none">None (Exact Minutes)</option>
                             <option value="15">Nearest 15 minutes</option>
                             <option value="30">Nearest 30 minutes</option>
@@ -387,7 +430,7 @@
                                 <p class="text-xs font-semibold text-sub uppercase tracking-wider mb-1">OT Hrs</p>
                                 <p class="text-2xl font-bold text-orange-500 number-anim" id="out-ot-hrs">0.00</p>
                             </div>
-                            <div class="bg-canvas p-4 rounded-xl border border-border text-center col-span-2 md:col-span-2 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 border-blue-200 dark:border-blue-800">
+                            <div class="p-4 rounded-xl border text-center col-span-2 md:col-span-2 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 border-blue-200 dark:border-blue-800">
                                 <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">Total Gross Pay</p>
                                 <p class="text-3xl font-bold text-blue-700 dark:text-blue-300 flex justify-center items-baseline gap-1">
                                     <span class="currency-symbol text-xl">$</span><span class="number-anim" id="out-gross-pay">0.00</span>
@@ -617,8 +660,8 @@
                 <h3 class="text-lg font-bold mb-2">Need an Official Record?</h3>
                 <p class="text-sm text-blue-100 mb-4">Get a clean, professional PDF version of this timesheet delivered straight to your inbox for payroll submission.</p>
                 <form onsubmit="event.preventDefault(); alert('Email sent successfully!');" class="space-y-3">
-                    <input type="email" placeholder="Your Email Address" required class="w-full px-4 py-2 rounded-lg text-text outline-none focus:ring-2 focus:ring-white">
-                    <button type="submit" class="w-full bg-white text-accent font-bold py-2 rounded-lg hover:bg-gray-50 transition shadow">Email My Timesheet</button>
+                    <input type="email" placeholder="Your Email Address" required class="w-full px-4 py-2 rounded-lg bg-white text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-white">
+                    <button type="submit" class="w-full bg-white text-blue-700 font-bold py-2 rounded-lg hover:bg-blue-50 transition shadow">Email My Timesheet</button>
                 </form>
                 <p class="text-[10px] text-blue-200 mt-3 text-center">100% Free. No spam guaranteed.</p>
             </div>
@@ -632,7 +675,7 @@
                 </div>
                 
                 <!-- AdBlock Fallback -->
-                <div class="hidden w-[300px] mx-auto mt-4 bg-orange-50 border border-orange-200 text-orange-800 rounded-lg p-4 text-sm">
+                <div class="hidden w-[300px] mx-auto mt-4 bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-200 rounded-lg p-4 text-sm">
                     <p class="font-bold mb-1">Using an AdBlocker?</p>
                     <p>We keep our calculators free by showing ads. Please consider whitelisting CalcWorld.net to support our tools.</p>
                 </div>
@@ -684,7 +727,7 @@
         /* Redundant theme click listener removed */
 
         // --- Currency Logic ---
-        const symbols = { 'USD': '$', 'GBP': '£', 'CAD': '$', 'AUD': '$' };
+        const symbols = { 'USD': '$', 'GBP': '£', 'CAD': '$', 'AUD': '$', '$': '$', '€': '€', '£': '£' };
         const currencySelect = document.getElementById('currency-select');
         
         currencySelect.addEventListener('change', (e) => {
@@ -744,9 +787,9 @@
             tr.className = 'border-b border-border last:border-0 hover:bg-canvas transition';
             tr.innerHTML = `
                 <td class="py-3 pl-2 font-medium">${day}</td>
-                <td class="py-3 pr-2"><input type="time" class="w-full px-2 py-1.5 border rounded focus:ring-1 focus:ring-accent outline-none text-sm day-start" data-day="${day}"></td>
-                <td class="py-3 pr-2"><input type="time" class="w-full px-2 py-1.5 border rounded focus:ring-1 focus:ring-accent outline-none text-sm day-end" data-day="${day}"></td>
-                <td class="py-3 pr-2"><input type="number" min="0" step="5" class="w-full px-2 py-1.5 border rounded focus:ring-1 focus:ring-accent outline-none text-sm day-break" data-day="${day}" placeholder="0"></td>
+                <td class="py-3 pr-2"><input type="time" class="w-full px-2 py-1.5 bg-canvas border border-border text-text rounded focus:ring-1 focus:ring-accent outline-none text-sm day-start" data-day="${day}"></td>
+                <td class="py-3 pr-2"><input type="time" class="w-full px-2 py-1.5 bg-canvas border border-border text-text rounded focus:ring-1 focus:ring-accent outline-none text-sm day-end" data-day="${day}"></td>
+                <td class="py-3 pr-2"><input type="number" min="0" step="5" class="w-full px-2 py-1.5 bg-canvas border border-border text-text rounded focus:ring-1 focus:ring-accent outline-none text-sm day-break" data-day="${day}" placeholder="0"></td>
                 <td class="py-3 text-right pr-2 font-bold day-total">0.00</td>
             `;
             tbody.appendChild(tr);
@@ -1097,6 +1140,7 @@
             });
         }
 
+        window.updateChartTheme = updateChartColors;
         function updateChartColors() {
             if(currentResults.regPay > 0 || currentResults.otPay > 0) {
                 renderChart();
