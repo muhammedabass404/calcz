@@ -15,11 +15,14 @@
     
     <!-- FOUC Prevention Script -->
     <script>
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function() {
+            var savedTheme = localStorage.getItem('theme') || localStorage.getItem('color-theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else if (savedTheme === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 
     <!-- Google Fonts: Inter -->
@@ -59,6 +62,12 @@
                             900: '#1e3a8a',
                             950: '#172554'
                         },
+                        canvas: { light: '#F8FAFC', dark: '#0B0F19' },
+                        card: { light: '#FFFFFF', dark: '#111827' },
+                        text: { light: '#0F172A', dark: '#F9FAFB' },
+                        sub: { light: '#64748B', dark: '#9CA3AF' },
+                        border: { light: '#E2E8F0', dark: '#1F2937' },
+                        accent: { DEFAULT: '#2563EB', hover: '#1D4ED8' },
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -123,6 +132,33 @@
             opacity: 1 !important;
             pointer-events: auto !important;
             transform: translateY(0) !important;
+        }
+        /* Tab Pane Visibility & Overflow Containment */
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        mjx-container[jax="CHTML"][display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .tab-pane {
+                display: none !important;
+            }
+            #tab-print {
+                display: block !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
         }
 
     </style>
@@ -246,7 +282,7 @@
     </header>
 
     <!-- Toast Notification -->
-    <div id="toast" class="toast fixed top-5 right-5 bg-emerald-600 text-white font-medium px-5 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2 opacity-0 pointer-events-none translate-y-4">
+    <div id="toast" class="toast no-print fixed bottom-20 right-5 bg-emerald-600 text-white font-medium px-5 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2 opacity-0 pointer-events-none translate-y-4">
         <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         <span id="toastMessage"></span>
     </div>
@@ -278,7 +314,7 @@
     </div>
 
     <!-- Main Content Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 pb-24 sm:pb-16">
+    <main class="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 pb-24 sm:pb-16">
 
         <!-- Header Section -->
         <div class="mb-8">
@@ -366,7 +402,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     
                     <!-- Left Column: Inputs -->
-                    <div class="lg:col-span-5 space-y-6">
+                    <div class="lg:col-span-5 min-w-0 space-y-6">
                         <div class="p-6 rounded-2xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-xs space-y-5">
                             <h2 class="text-lg font-bold flex items-center justify-between">
                                 <span>Input Value</span>
@@ -434,7 +470,7 @@
 
                             <!-- Action Buttons -->
                             <div class="pt-2 flex items-center gap-3">
-                                <button type="button" onclick="runConverter()" class="flex-1 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="runConverter('normalize')" class="flex-1 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                     <span>Recalculate</span>
                                 </button>
@@ -462,7 +498,7 @@
                     </div>
 
                     <!-- Right Column: Outputs Grid -->
-                    <div class="lg:col-span-7 space-y-6">
+                    <div class="lg:col-span-7 min-w-0 space-y-6">
                         
                         <!-- Primary Scientific Display -->
                         <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-purple-500/10 border border-blue-500/20 shadow-xs space-y-4">
@@ -478,8 +514,8 @@
                             </div>
                             <input type="hidden" id="convOutScientificText" value="6.022 x 10^23">
                             <div class="text-xs text-sub-light dark:text-sub-dark flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                                <span>Condition: $1 \le |a| < 10$ with base 10 integer exponent $b = 23$</span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                                <span id="convSciConditionSub">Condition: $1 \le |a| < 10$ with base 10 integer exponent $b = 23$</span>
                             </div>
                         </div>
 
@@ -496,7 +532,7 @@
                                     $$602.2 \times 10^{21}$$
                                 </div>
                                 <input type="hidden" id="convOutEngText" value="602.2 x 10^21">
-                                <p class="text-[10px] text-sub-light dark:text-sub-dark">Exponent is multiple of 3 ($10^{21}$), coefficient in $[1, 1000)$.</p>
+                                <p class="text-[10px] text-sub-light dark:text-sub-dark" id="convEngConditionSub">Exponent is multiple of 3 ($10^{21}$), coefficient in $[1, 1000)$.</p>
                             </div>
 
                             <!-- E-Notation -->
@@ -556,7 +592,7 @@
                                 <div class="w-full bg-canvas-light dark:bg-canvas-dark rounded-full h-3 relative overflow-hidden border border-border-light dark:border-border-dark">
                                     <div id="magnitudeScaleBar" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 h-3 rounded-full transition-all duration-500" style="width: 82%;"></div>
                                 </div>
-                                <div class="flex justify-between text-[10px] text-sub-light dark:text-sub-dark font-mono">
+                                <div class="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[10px] text-sub-light dark:text-sub-dark font-mono">
                                     <span>$10^{-35}$ (Planck)</span>
                                     <span>$10^{-15}$ (Proton)</span>
                                     <span>$10^0$ (Human)</span>
@@ -666,7 +702,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     
                     <!-- Left Column: Final Result Cards -->
-                    <div class="lg:col-span-5 space-y-6">
+                    <div class="lg:col-span-5 min-w-0 space-y-6">
                         
                         <!-- Primary Result Box -->
                         <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-purple-500/10 border border-blue-500/20 shadow-xs space-y-4">
@@ -726,7 +762,7 @@
                     </div>
 
                     <!-- Right Column: Step-by-Step Derivation & Exponent Matching -->
-                    <div class="lg:col-span-7 space-y-6">
+                    <div class="lg:col-span-7 min-w-0 space-y-6">
                         <div class="p-6 rounded-2xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-xs space-y-6">
                             <div class="flex items-center justify-between border-b border-border-light dark:border-border-dark pb-3">
                                 <h3 class="text-sm font-bold text-text-light dark:text-text-dark flex items-center gap-2">
@@ -852,11 +888,11 @@
 
         <!-- TAB 4: PRINT REPORT -->
         <div id="tab-print" class="tab-pane">
-            <div class="p-8 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-800 print-card shadow-sm space-y-6 max-w-4xl mx-auto">
-                <div class="flex items-center justify-between border-b border-slate-300 pb-4">
+            <div class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:!bg-white print:!text-slate-900 border border-slate-300 dark:border-slate-800 print:!border-slate-300 print-card shadow-sm space-y-6 max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 dark:border-slate-700 print:!border-slate-300 pb-4">
                     <div>
                         <h2 class="text-xl font-bold tracking-tight">CalcWorld Scientific Notation Verification Dossier</h2>
-                        <p class="text-xs text-slate-500">Official Laboratory &amp; Academic Computational Record</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 print:!text-slate-500">Official Laboratory &amp; Academic Computational Record</p>
                     </div>
                     <button type="button" onclick="window.print()" class="no-print px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -876,8 +912,8 @@
                 </div>
 
                 <!-- Print Content Summary -->
-                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Calculated Output Summary</h3>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 print:!bg-slate-50 border border-slate-200 dark:border-slate-700 print:!border-slate-200 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 print:!text-slate-700">Calculated Output Summary</h3>
                     <div class="grid grid-cols-2 gap-3 text-xs font-mono">
                         <div>
                             <span class="text-slate-500 block">Scientific Notation:</span>
@@ -906,7 +942,7 @@
                     </div>
                 </div>
 
-                <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-3">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 print:!text-slate-500 border-t border-slate-200 dark:border-slate-700 print:!border-slate-200 pt-3">
                     Computed using client-side arbitrary precision routines. Certified for peer-reviewed publication, academic problem sets, and electrical engineering schematic validation.
                 </div>
             </div>
@@ -1245,11 +1281,11 @@
 
     <!-- Floating Quick-Switcher Bar -->
     <aside id="floating-bar" class="no-print fixed bottom-0 left-0 right-0 z-40 bg-card-light/95 dark:bg-card-dark/95 backdrop-blur-md border-t border-border-light dark:border-border-dark shadow-2xl py-3 px-4 sm:px-8 transition-transform duration-300">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <div class="flex items-center space-x-3 sm:space-x-8">
-                <div>
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center min-w-0 space-x-3 sm:space-x-8">
+                <div class="min-w-0">
                     <span class="text-[10px] sm:text-xs font-semibold text-sub-light dark:text-sub-dark block uppercase tracking-wider">Scientific Output</span>
-                    <span id="floatSciDisplay" class="text-sm sm:text-lg font-extrabold text-accent font-mono">6.022 × 10²³</span>
+                    <span id="floatSciDisplay" class="text-sm sm:text-lg font-extrabold text-accent font-mono block truncate">6.022 × 10²³</span>
                 </div>
                 <div class="border-l border-border-light dark:border-border-dark pl-3 sm:pl-6 hidden sm:block">
                     <span class="text-[10px] sm:text-xs font-semibold text-sub-light dark:text-sub-dark block uppercase tracking-wider">Engineering</span>
@@ -1278,7 +1314,7 @@
     </aside>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800/80 py-12 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400 mt-auto">
+    <footer class="no-print bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800/80 py-12 pb-24 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400 mt-auto">
     <div class="max-w-7xl mx-auto space-y-8">
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
             <!-- Col 1: Brand Info -->
@@ -1401,6 +1437,120 @@
     }
     window.toggleTheme = toggleTheme;
 
+        // Scoped & Debounced MathJax Renderer
+        const _pendingMathIds = new Set();
+        const _typesetTabs = new Set(['solver']);
+        let _mathDebounceTimer = null;
+
+        function renderMath(targetIds) {
+            if (!window.MathJax || !window.MathJax.typesetPromise) return;
+            if (Array.isArray(targetIds) && targetIds.length > 0) {
+                targetIds.forEach(id => {
+                    if (id) _pendingMathIds.add(id);
+                });
+            }
+            if (_mathDebounceTimer) clearTimeout(_mathDebounceTimer);
+            _mathDebounceTimer = setTimeout(() => {
+                _mathDebounceTimer = null;
+                if (!window.MathJax || !window.MathJax.typesetPromise) return;
+                const ids = Array.from(_pendingMathIds);
+                _pendingMathIds.clear();
+                if (ids.length === 0) return;
+                const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+                if (els.length === 0) return;
+                try {
+                    if (window.MathJax.typesetClear) {
+                        window.MathJax.typesetClear(els);
+                    }
+                    window.MathJax.typesetPromise(els).catch(err => console.error(err));
+                } catch (err) {
+                    console.error(err);
+                }
+            }, 55);
+        }
+
+        // Debounced URL Query-Parameter State Sync
+        let _urlSyncTimer = null;
+        let _suppressUrlSync = false;
+
+        function syncUrlState() {
+            if (_suppressUrlSync) return;
+            if (_urlSyncTimer) clearTimeout(_urlSyncTimer);
+            _urlSyncTimer = setTimeout(() => {
+                try {
+                    const params = new URLSearchParams();
+                    params.set('mode', state.appMode);
+                    if (state.activeTab && state.activeTab !== 'solver') {
+                        params.set('tab', state.activeTab);
+                    }
+                    if (state.appMode === 'converter') {
+                        const rawVal = document.getElementById('convSmartInput').value.trim();
+                        if (rawVal) params.set('v', rawVal);
+                        if (state.convUnit) params.set('u', state.convUnit);
+                    } else {
+                        params.set('a1', document.getElementById('num1Coeff').value.trim() || '0');
+                        params.set('e1', document.getElementById('num1Exp').value.trim() || '0');
+                        params.set('op', state.operator);
+                        params.set('a2', document.getElementById('num2Coeff').value.trim() || '0');
+                        params.set('e2', document.getElementById('num2Exp').value.trim() || '0');
+                    }
+                    const newUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+                    window.history.replaceState(null, '', newUrl);
+                } catch (e) {}
+            }, 120);
+        }
+
+        function loadStateFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const stateKeys = ['mode', 'tab', 'v', 'u', 'a1', 'e1', 'a2', 'e2', 'op'];
+                if (!stateKeys.some(k => params.has(k))) return false;
+                _suppressUrlSync = true;
+
+                const unit = params.get('u');
+                if (unit !== null) {
+                    const sel = document.getElementById('convUnitSelect');
+                    if ([...sel.options].some(o => o.value === unit)) {
+                        sel.value = unit;
+                    }
+                }
+
+                const v = params.get('v');
+                if (v !== null && v.trim() !== '') {
+                    document.getElementById('convSmartInput').value = v.trim();
+                    const parsed = parseScientificString(v.trim());
+                    if (parsed) {
+                        document.getElementById('convCoeffInput').value = parsed.coeffStr;
+                        document.getElementById('convExpInput').value = parsed.exp;
+                    }
+                }
+
+                if (params.has('a1')) document.getElementById('num1Coeff').value = params.get('a1');
+                if (params.has('e1')) document.getElementById('num1Exp').value = params.get('e1');
+                if (params.has('a2')) document.getElementById('num2Coeff').value = params.get('a2');
+                if (params.has('e2')) document.getElementById('num2Exp').value = params.get('e2');
+                if (params.has('op') && ['+', '-', '*', '/'].includes(params.get('op'))) {
+                    state.operator = params.get('op');
+                }
+
+                const mode = params.get('mode') === 'arithmetic' ? 'arithmetic' : 'converter';
+                if (mode === 'arithmetic') {
+                    setOperator(state.operator);
+                }
+                setAppMode(mode);
+
+                const tab = params.get('tab');
+                if (tab && ['solver', 'prefix', 'sigfigs', 'print'].includes(tab)) {
+                    switchTab(tab);
+                }
+                _suppressUrlSync = false;
+                return true;
+            } catch (e) {
+                _suppressUrlSync = false;
+                return false;
+            }
+        }
+
         // Tab Navigation Logic
         function switchTab(tabId) {
             state.activeTab = tabId;
@@ -1422,9 +1572,11 @@
 
             if (tabId === 'print') {
                 updatePrintView();
+            } else if (!_typesetTabs.has(tabId)) {
+                _typesetTabs.add(tabId);
+                renderMath([`tab-${tabId}`]);
             }
-
-            renderMath();
+            syncUrlState();
         }
 
         // App Mode Toggle (Converter vs Arithmetic)
@@ -1446,8 +1598,8 @@
 
                 subConv.className = 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-accent text-white shadow-xs transition-all text-center';
                 subArith.className = 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-sub-light dark:text-sub-dark hover:text-text-light dark:hover:text-text-dark transition-all text-center';
-                
-                runConverter();
+
+                runConverter('mode');
             } else {
                 convPanel.classList.add('hidden');
                 arithPanel.classList.remove('hidden');
@@ -1457,15 +1609,8 @@
 
                 subArith.className = 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-accent text-white shadow-xs transition-all text-center';
                 subConv.className = 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-sub-light dark:text-sub-dark hover:text-text-light dark:hover:text-text-dark transition-all text-center';
-                
-                runArithmetic();
-            }
-        }
 
-        // Render MathJax Asynchronously
-        function renderMath() {
-            if (window.MathJax && window.MathJax.typesetPromise) {
-                window.MathJax.typesetPromise().catch(err => console.error(err));
+                runArithmetic();
             }
         }
 
@@ -1501,72 +1646,104 @@
             }
         }
 
-        // Parse Any Arbitrary Input String (Decimal, Scientific, E-notation)
+        // Numeric Sanitizer & Exact String Helpers
+        function sanitizeNumericInput(raw) {
+            if (raw === null || raw === undefined) return '';
+            return String(raw)
+                .trim()
+                .replace(/,/g, '')
+                .replace(/[\u2212\u2013\u2014]/g, '-');
+        }
+
+        function cleanFloat(val, sigDigits = 12) {
+            if (!isFinite(val)) return val;
+            if (val === 0) return 0;
+            return parseFloat(val.toPrecision(sigDigits));
+        }
+
+        // Exact String-Based Scientific Parser (Zero Floating-Point Drift, Preserves Trailing Sig Zeros)
         function parseScientificString(str) {
-            if (!str) return null;
-            let s = str.trim().toLowerCase();
-            let coeff = 1;
-            let exp = 0;
+            const cleaned = sanitizeNumericInput(str);
+            if (!cleaned) return null;
 
-            // Normalize special multiplication characters
-            s = s.replace(/×/g, 'x').replace(/\*/g, 'x');
+            const normalized = cleaned
+                .toLowerCase()
+                .replace(/×/g, 'x')
+                .replace(/\*/g, 'x');
 
-            if (s.includes('x 10^')) {
-                const parts = s.split('x 10^');
-                coeff = parseFloat(parts[0]);
-                exp = parseInt(parts[1], 10);
-            } else if (s.includes('x10^')) {
-                const parts = s.split('x10^');
-                coeff = parseFloat(parts[0]);
-                exp = parseInt(parts[1], 10);
-            } else if (s.includes('e')) {
-                const parts = s.split('e');
-                coeff = parseFloat(parts[0]);
-                exp = parseInt(parts[1], 10);
+            let mantissaRaw = '';
+            let baseExp = 0;
+
+            const sciMatch = normalized.match(/^([+-]?(?:\d+\.?\d*|\.\d+))\s*(?:e|x\s*10\^)\s*([+-]?\d+)$/);
+            const decMatch = !sciMatch ? normalized.match(/^([+-]?(?:\d+\.?\d*|\.\d+))$/) : null;
+
+            if (sciMatch) {
+                mantissaRaw = sciMatch[1];
+                baseExp = parseInt(sciMatch[2], 10);
+            } else if (decMatch) {
+                mantissaRaw = decMatch[1];
+                baseExp = 0;
             } else {
-                // Pure decimal or integer
-                const num = parseFloat(s);
-                if (isNaN(num)) return null;
-                if (num === 0) {
-                    return { coeff: 0, exp: 0, originalStr: str };
-                }
-                const sign = num < 0 ? -1 : 1;
-                const absNum = Math.abs(num);
-                exp = Math.floor(Math.log10(absNum));
-                coeff = sign * (absNum / Math.pow(10, exp));
-                // Clean floating point artifacts
-                coeff = parseFloat(coeff.toPrecision(12));
-                return { coeff, exp, originalStr: str };
+                return null;
             }
 
-            if (isNaN(coeff) || isNaN(exp)) return null;
+            if (isNaN(baseExp)) return null;
 
-            // Normalize coefficient to [1, 10)
-            if (coeff !== 0) {
-                const sign = coeff < 0 ? -1 : 1;
-                const abs = Math.abs(coeff);
-                if (abs >= 10 || abs < 1) {
-                    const shift = Math.floor(Math.log10(abs));
-                    coeff = sign * (abs / Math.pow(10, shift));
-                    exp += shift;
-                    coeff = parseFloat(coeff.toPrecision(12));
-                }
+            const isNeg = mantissaRaw.startsWith('-');
+            const unsigned = mantissaRaw.replace(/^[+-]/, '');
+            const hasDecimal = unsigned.includes('.');
+            const [intPart = '', fracPart = ''] = unsigned.split('.');
+            const allDigits = intPart + fracPart;
+            const firstNZ = allDigits.search(/[1-9]/);
+
+            if (firstNZ === -1) {
+                const zeroSf = hasDecimal && fracPart.length > 0 ? fracPart.length + (intPart.length > 0 && intPart !== '0' ? intPart.length : 0) : 1;
+                return {
+                    coeff: 0,
+                    coeffStr: '0',
+                    exp: 0,
+                    sigFigs: Math.max(1, zeroSf),
+                    originalStr: str
+                };
             }
 
-            return { coeff, exp, originalStr: str };
+            const shift = intPart.length - (firstNZ + 1);
+            const finalExp = baseExp + shift;
+            const sigDigits = hasDecimal
+                ? allDigits.slice(firstNZ)
+                : (allDigits.slice(firstNZ).replace(/0+$/, '') || allDigits[firstNZ]);
+
+            const signPrefix = isNeg ? '-' : '';
+            const coeffStr = sigDigits.length > 1
+                ? `${signPrefix}${sigDigits[0]}.${sigDigits.slice(1)}`
+                : `${signPrefix}${sigDigits[0]}`;
+
+            return {
+                coeff: parseFloat(coeffStr),
+                coeffStr,
+                exp: finalExp,
+                sigFigs: sigDigits.length,
+                originalStr: str
+            };
         }
 
         // Rigorous Significant Figures Counter
         function countSigFigs(str) {
-            if (!str) return 0;
-            let s = str.trim().toLowerCase();
-            
-            if (s.includes('e')) s = s.split('e')[0];
-            else if (s.includes('x 10^')) s = s.split('x 10^')[0].trim();
-            else if (s.includes('* 10^')) s = s.split('* 10^')[0].trim();
-            else if (s.includes('× 10^')) s = s.split('× 10^')[0].trim();
+            const cleaned = sanitizeNumericInput(str);
+            if (!cleaned) return 0;
+
+            const parsed = parseScientificString(cleaned);
+            if (parsed) return parsed.sigFigs;
+
+            let s = cleaned.toLowerCase()
+                .replace(/×/g, 'x')
+                .replace(/\*/g, 'x');
+
+            if (s.includes('x')) s = s.split('x')[0].trim();
+            else if (s.includes('e')) s = s.split('e')[0].trim();
 
             s = s.replace(/^[+-]/, '').trim();
+            if (!s || !/\d/.test(s)) return 0;
 
             if (s.includes('.')) {
                 const parts = s.split('.');
@@ -1586,12 +1763,11 @@
 
         // Convert to Engineering Notation (Exponent Multiple of 3)
         function toEngineeringNotation(coeff, exp) {
-            if (coeff === 0) return { coeff: 0, exp: 0 };
+            if (!isFinite(coeff) || coeff === 0) return { coeff: 0, exp: 0 };
             let r = exp % 3;
             if (r < 0) r += 3;
-            let engExp = exp - r;
-            let engCoeff = coeff * Math.pow(10, r);
-            engCoeff = parseFloat(engCoeff.toPrecision(12));
+            const engExp = exp - r;
+            const engCoeff = cleanFloat(coeff * Math.pow(10, r), 12);
             return { coeff: engCoeff, exp: engExp };
         }
 
@@ -1600,38 +1776,86 @@
             return SI_PREFIX_DATA.find(p => p.exp === exp) || null;
         }
 
-        // Format Standard Decimal
-        function toDecimalString(coeff, exp) {
-            if (exp > 18 || exp < -12) {
-                return coeff >= 0 ? `${coeff} × 10^${exp}` : `-${Math.abs(coeff)} × 10^${exp}`;
+        // Exact Pure-String Standard Decimal Formatter (No Float Multiplication Drift or 1e-7 Scientific Fallback)
+        function toDecimalString(coeffInput, exp) {
+            if (coeffInput === null || coeffInput === undefined) return '0';
+            if (typeof coeffInput === 'number' && !isFinite(coeffInput)) return 'Undefined';
+
+            let rawStr = typeof coeffInput === 'string'
+                ? sanitizeNumericInput(coeffInput)
+                : cleanFloat(coeffInput, 12).toString();
+
+            const parsed = parseScientificString(rawStr);
+            if (!parsed || parsed.coeff === 0) return '0';
+
+            const totalExp = parsed.exp + (parseInt(exp, 10) || 0);
+            const isNeg = parsed.coeffStr.startsWith('-');
+            const sign = isNeg ? '-' : '';
+            const unsignedCoeff = parsed.coeffStr.replace(/^[+-]/, '');
+
+            if (totalExp > 24 || totalExp < -20) {
+                return `${sign}${unsignedCoeff} × 10^${totalExp}`;
             }
-            const num = coeff * Math.pow(10, exp);
-            if (Math.abs(num) >= 1e-6 && Math.abs(num) < 1e15) {
-                return num.toLocaleString('en-US', { maximumFractionDigits: 12 });
+
+            const digits = unsignedCoeff.replace('.', '');
+            const newDotPos = 1 + totalExp;
+
+            if (newDotPos <= 0) {
+                const fracDigits = ('0'.repeat(-newDotPos) + digits).replace(/0+$/, '');
+                return fracDigits ? `${sign}0.${fracDigits}` : '0';
             }
-            return num.toString();
+
+            if (newDotPos >= digits.length) {
+                const intRaw = (digits + '0'.repeat(newDotPos - digits.length)).replace(/^0+(?=\d)/, '');
+                const intFormatted = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                return `${sign}${intFormatted}`;
+            }
+
+            const intPart = (digits.slice(0, newDotPos).replace(/^0+(?=\d)/, '') || '0')
+                .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            const fracPart = digits.slice(newDotPos).replace(/0+$/, '');
+            return fracPart ? `${sign}${intPart}.${fracPart}` : `${sign}${intPart}`;
         }
 
         // Real-Time Converter Engine
-        function runConverter() {
-            let coeff = parseFloat(document.getElementById('convCoeffInput').value);
-            let exp = parseInt(document.getElementById('convExpInput').value, 10);
+        function runConverter(source = 'smart', parsedOverride = null) {
             const unit = document.getElementById('convUnitSelect').value;
+            const rawSmart = document.getElementById('convSmartInput').value;
+            const rawCoeffField = document.getElementById('convCoeffInput').value;
+            const rawExpField = document.getElementById('convExpInput').value;
 
-            if (isNaN(coeff)) coeff = 1.0;
-            if (isNaN(exp)) exp = 0;
+            let parsed = parsedOverride;
+            if (!parsed) {
+                if (source === 'dual' || source === 'normalize') {
+                    const c = parseFloat(rawCoeffField);
+                    const e = parseInt(rawExpField, 10);
+                    const safeC = isNaN(c) ? 0 : c;
+                    const safeE = isNaN(e) ? 0 : e;
+                    parsed = parseScientificString(`${rawCoeffField.trim() !== '' && !isNaN(c) ? rawCoeffField.trim() : safeC}e${safeE}`);
+                } else {
+                    parsed = parseScientificString(rawSmart);
+                    if (!parsed) {
+                        const c = parseFloat(rawCoeffField);
+                        const e = parseInt(rawExpField, 10);
+                        parsed = parseScientificString(`${isNaN(c) ? 1 : c}e${isNaN(e) ? 0 : e}`);
+                    }
+                }
+            }
 
-            // Canonical Normalization
-            if (coeff !== 0) {
-                const sign = coeff < 0 ? -1 : 1;
-                const abs = Math.abs(coeff);
-                if (abs >= 10 || abs < 1) {
-                    const shift = Math.floor(Math.log10(abs));
-                    coeff = sign * (abs / Math.pow(10, shift));
-                    exp += shift;
-                    coeff = parseFloat(coeff.toPrecision(10));
-                    document.getElementById('convCoeffInput').value = coeff;
-                    document.getElementById('convExpInput').value = exp;
+            if (!parsed) {
+                parsed = { coeff: 0, coeffStr: '0', exp: 0, sigFigs: 1 };
+            }
+
+            const coeff = parsed.coeff;
+            const coeffStr = parsed.coeffStr;
+            const exp = parsed.exp;
+
+            // Update stepper inputs unless user is mid-keystroke in the dual steppers
+            if (source !== 'dual') {
+                document.getElementById('convCoeffInput').value = coeffStr;
+                document.getElementById('convExpInput').value = exp;
+                if (source === 'normalize') {
+                    document.getElementById('convSmartInput').value = exp === 0 ? coeffStr : `${coeffStr}e${exp}`;
                 }
             }
 
@@ -1639,21 +1863,26 @@
             state.convExp = exp;
             state.convUnit = unit;
 
-            // 1. Scientific Notation
+            // 1. Normalized Scientific Notation & Dynamic Condition Caption
             const unitStr = unit ? `\\text{ ${unit}}` : '';
-            const sciMath = `$$${coeff} \\times 10^{${exp}}${unitStr ? ' ' + unitStr : ''}$$`;
+            const sciMath = `$$${coeffStr} \\times 10^{${exp}}${unitStr ? ' ' + unitStr : ''}$$`;
             document.getElementById('convOutScientificMath').innerHTML = sciMath;
-            document.getElementById('convOutScientificText').value = `${coeff} x 10^${exp}${unit ? ' ' + unit : ''}`;
+            document.getElementById('convOutScientificText').value = `${coeffStr} x 10^${exp}${unit ? ' ' + unit : ''}`;
+            document.getElementById('convSciConditionSub').innerHTML = coeff === 0
+                ? `Zero scalar ($a = 0$) with canonical exponent $b = 0$`
+                : `Condition: $1 \\le |a| < 10$ with base 10 integer exponent $b = ${exp}$`;
 
-            // 2. Engineering Notation
+            // 2. Engineering Notation & Dynamic Condition Caption
             const eng = toEngineeringNotation(coeff, exp);
             const engMath = `$$${eng.coeff} \\times 10^{${eng.exp}}${unitStr ? ' ' + unitStr : ''}$$`;
             document.getElementById('convOutEngMath').innerHTML = engMath;
             document.getElementById('convOutEngText').value = `${eng.coeff} x 10^${eng.exp}${unit ? ' ' + unit : ''}`;
+            const engRangeLabel = coeff === 0 ? '$\\{0\\}$' : (coeff < 0 ? '$(-1000, -1]$' : '$[1, 1000)$');
+            document.getElementById('convEngConditionSub').innerHTML = `Exponent is multiple of 3 ($10^{${eng.exp}}$), coefficient in ${engRangeLabel}.`;
 
             // 3. E-Notation
             const signStr = exp >= 0 ? '+' : '';
-            const eStr = `${coeff}e${signStr}${exp}${unit ? ' ' + unit : ''}`;
+            const eStr = `${coeffStr}e${signStr}${exp}${unit ? ' ' + unit : ''}`;
             document.getElementById('convOutEMath').innerText = eStr;
             document.getElementById('convOutEText').value = eStr;
 
@@ -1664,50 +1893,61 @@
             if (prefix && prefix.name !== '(none)') {
                 const sym = prefix.symbol !== '-' ? prefix.symbol : '';
                 const pName = prefix.name.charAt(0).toUpperCase() + prefix.name.slice(1);
-                siText = `${eng.coeff} ${pName}${unit ? unit : '-units'} (${sym}${unit})`;
+                siText = unit
+                    ? `${eng.coeff} ${pName}${unit} (${sym}${unit})`
+                    : `${eng.coeff} ${pName}-units (${sym})`;
                 siDesc = `Matched SI prefix: ${pName} ($10^{${prefix.exp}}$). Scale: ${prefix.scale}.`;
             } else if (prefix && prefix.name === '(none)') {
                 siText = `${eng.coeff} ${unit ? unit : 'Base Units'}`;
                 siDesc = `Base standard scale ($10^0$).`;
             } else {
-                siText = `${eng.coeff} × 10^${eng.exp} ${unit}`;
+                siText = `${eng.coeff} × 10^${eng.exp}${unit ? ' ' + unit : ''}`;
                 siDesc = `Outside canonical BIPM SI prefix table ($10^{${eng.exp}}$).`;
             }
             document.getElementById('convOutSiMath').innerText = siText;
             document.getElementById('convOutSiText').value = siText;
-            document.getElementById('convOutSiDesc').innerText = siDesc;
+            document.getElementById('convOutSiDesc').innerHTML = siDesc;
 
-            // 5. Standard Decimal
-            const decStr = toDecimalString(coeff, exp) + (unit ? ' ' + unit : '');
+            // 5. Standard Decimal (Exact string-shifted expansion from coeffStr + exp)
+            const decPure = toDecimalString(coeffStr, exp);
+            const decStr = decPure + (unit ? ' ' + unit : '');
             document.getElementById('convOutDecMath').innerText = decStr;
             document.getElementById('convOutDecText').value = decStr;
 
             // 6. Significant Figures Count
-            const rawSmart = document.getElementById('convSmartInput').value;
-            const sfCount = countSigFigs(rawSmart) || countSigFigs(coeff.toString());
+            const sfCount = Math.max(1, parsed.sigFigs || countSigFigs(rawSmart) || countSigFigs(coeffStr) || 1);
             document.getElementById('convSigFigBadge').innerText = `${sfCount} Sig Fig${sfCount > 1 ? 's' : ''}`;
-            document.getElementById('convSigFigExplanation').innerHTML = 
-                `Value <strong class="text-text-light dark:text-text-dark font-mono">${coeff}</strong> represents <strong>${sfCount}</strong> significant digit${sfCount > 1 ? 's' : ''}. Powers of ten represent exact metric scaling and do not affect significant figure counts.`;
+            document.getElementById('convSigFigExplanation').innerHTML =
+                `Value <strong class="text-text-light dark:text-text-dark font-mono">${coeffStr}</strong> represents <strong>${sfCount}</strong> significant digit${sfCount > 1 ? 's' : ''}. Powers of ten represent exact metric scaling and do not affect significant figure counts.`;
 
             // 7. Order of Magnitude & Physical Scale
-            const magnitudeExp = Math.abs(coeff) >= 3.162 ? exp + 1 : exp;
-            document.getElementById('convMagnitudeBadge').innerHTML = `$10^{${magnitudeExp}}$`;
-            updateMagnitudeScale(exp);
+            const magnitudeExp = coeff === 0 ? 0 : (Math.abs(coeff) >= 3.16227766 ? exp + 1 : exp);
+            document.getElementById('convMagnitudeBadge').innerHTML = coeff === 0 ? `$0$ ($10^0$)` : `$10^{${magnitudeExp}}$`;
+            updateMagnitudeScale(coeff === 0 ? 0 : exp);
 
-            // 8. Floating Bar Update
-            document.getElementById('floatSciDisplay').innerText = `${coeff} × 10^${exp}${unit ? ' ' + unit : ''}`;
+            // 8. Floating Bar & Print Report Live Sync
+            document.getElementById('floatSciDisplay').innerText = `${coeffStr} × 10^${exp}${unit ? ' ' + unit : ''}`;
             document.getElementById('floatEngDisplay').innerText = `${eng.coeff} × 10^${eng.exp}`;
             document.getElementById('floatSiDisplay').innerText = siText.split('(')[0].trim();
 
-            renderMath();
+            updatePrintView();
+            syncUrlState();
+            renderMath([
+                'convOutScientificMath',
+                'convSciConditionSub',
+                'convOutEngMath',
+                'convEngConditionSub',
+                'convOutSiDesc',
+                'convMagnitudeBadge'
+            ]);
         }
 
         // Order of Magnitude Visualizer Helper
         function updateMagnitudeScale(exp) {
             const minExp = -35;
             const maxExp = 26;
-            let clamped = Math.max(minExp, Math.min(maxExp, exp));
-            let pct = ((clamped - minExp) / (maxExp - minExp)) * 100;
+            const clamped = Math.max(minExp, Math.min(maxExp, exp));
+            const pct = ((clamped - minExp) / (maxExp - minExp)) * 100;
             document.getElementById('magnitudeScaleBar').style.width = `${pct}%`;
 
             let icon = '🔬';
@@ -1757,32 +1997,36 @@
         function handleSmartInput(val) {
             const parsed = parseScientificString(val);
             if (parsed) {
-                document.getElementById('convCoeffInput').value = parsed.coeff;
+                document.getElementById('convCoeffInput').value = parsed.coeffStr;
                 document.getElementById('convExpInput').value = parsed.exp;
-                runConverter();
+                runConverter('smart', parsed);
             }
         }
 
         function clearSmartInput() {
             document.getElementById('convSmartInput').value = '';
-            document.getElementById('convCoeffInput').value = 1;
-            document.getElementById('convExpInput').value = 0;
-            runConverter();
+            document.getElementById('convCoeffInput').value = '0';
+            document.getElementById('convExpInput').value = '0';
+            runConverter('smart', { coeff: 0, coeffStr: '0', exp: 0, sigFigs: 1 });
         }
 
         function handleDualInputs() {
-            const coeff = parseFloat(document.getElementById('convCoeffInput').value) || 1;
-            const exp = parseInt(document.getElementById('convExpInput').value, 10) || 0;
-            document.getElementById('convSmartInput').value = `${coeff}e${exp}`;
-            runConverter();
+            const rawC = document.getElementById('convCoeffInput').value.trim();
+            const rawE = document.getElementById('convExpInput').value.trim();
+            if (rawC === '' || rawC === '-' || rawC === '+' || rawC === '.') return;
+            const coeff = parseFloat(rawC);
+            const exp = (rawE === '' || rawE === '-' || rawE === '+') ? 0 : parseInt(rawE, 10);
+            if (isNaN(coeff) || isNaN(exp)) return;
+            document.getElementById('convSmartInput').value = exp === 0 ? rawC : `${rawC}e${exp}`;
+            runConverter('dual');
         }
 
         function resetConverter() {
             document.getElementById('convSmartInput').value = '1.0';
-            document.getElementById('convCoeffInput').value = 1.0;
-            document.getElementById('convExpInput').value = 0;
+            document.getElementById('convCoeffInput').value = '1.0';
+            document.getElementById('convExpInput').value = '0';
             document.getElementById('convUnitSelect').value = '';
-            runConverter();
+            runConverter('smart', parseScientificString('1.0'));
         }
 
         // Presets Loader
@@ -1808,11 +2052,11 @@
                 smart = '1.602e-19';
                 unit = 'C';
             }
-            
+
             document.getElementById('convSmartInput').value = smart;
             document.getElementById('convUnitSelect').value = unit;
-            handleSmartInput(smart);
             setAppMode('converter');
+            handleSmartInput(smart);
             showToast(`Loaded ${type.toUpperCase()} Preset`);
         }
 
@@ -1821,7 +2065,9 @@
             state.operator = op;
             ['add', 'sub', 'mul', 'div'].forEach(key => {
                 const btn = document.getElementById(`opBtn-${key}`);
-                btn.className = 'w-9 h-9 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark hover:border-accent font-bold text-base flex items-center justify-center transition-all';
+                if (btn) {
+                    btn.className = 'w-9 h-9 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark hover:border-accent font-bold text-base flex items-center justify-center transition-all';
+                }
             });
             const activeMap = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' };
             const activeBtn = document.getElementById(`opBtn-${activeMap[op]}`);
@@ -1861,21 +2107,48 @@
             showToast('Loaded Arithmetic Preset');
         }
 
+        // Safe Precision Rounding Helper (Guards [1, 100] Range & Rollover to 10.0)
+        function roundNormalizedCoeff(normCoeff, normExp, sigFigs) {
+            if (!isFinite(normCoeff) || normCoeff === 0) {
+                return { coeffStr: '0', exp: 0, sfApplied: 1 };
+            }
+            const safeSf = Math.min(100, Math.max(1, sigFigs || 1));
+            let roundedStr = normCoeff.toPrecision(safeSf);
+            if (roundedStr.includes('e') || Math.abs(parseFloat(roundedStr)) >= 10) {
+                const parsedRoll = parseScientificString(roundedStr);
+                if (parsedRoll) {
+                    const adjExp = normExp + parsedRoll.exp;
+                    const adjCoeffStr = parsedRoll.coeff.toPrecision(safeSf);
+                    return { coeffStr: adjCoeffStr, exp: adjExp, sfApplied: safeSf };
+                }
+            }
+            return { coeffStr: roundedStr, exp: normExp, sfApplied: safeSf };
+        }
+
         // Full Arithmetic Solver Engine with Step-by-Step Derivation
         function runArithmetic() {
-            const a1 = parseFloat(document.getElementById('num1Coeff').value) || 0;
-            const e1 = parseInt(document.getElementById('num1Exp').value, 10) || 0;
-            const a2 = parseFloat(document.getElementById('num2Coeff').value) || 0;
-            const e2 = parseInt(document.getElementById('num2Exp').value, 10) || 0;
+            const rawStr1 = document.getElementById('num1Coeff').value.trim();
+            const rawStr2 = document.getElementById('num2Coeff').value.trim();
+            const parsedA1 = parseFloat(rawStr1);
+            const parsedE1 = parseInt(document.getElementById('num1Exp').value, 10);
+            const parsedA2 = parseFloat(rawStr2);
+            const parsedE2 = parseInt(document.getElementById('num2Exp').value, 10);
+
+            const a1 = isNaN(parsedA1) ? 0 : parsedA1;
+            const e1 = isNaN(parsedE1) ? 0 : parsedE1;
+            const a2 = isNaN(parsedA2) ? 0 : parsedA2;
+            const e2 = isNaN(parsedE2) ? 0 : parsedE2;
             const op = state.operator;
 
-            const sf1 = countSigFigs(document.getElementById('num1Coeff').value);
-            const sf2 = countSigFigs(document.getElementById('num2Coeff').value);
+            const sf1 = Math.min(100, Math.max(1, countSigFigs(rawStr1) || 1));
+            const sf2 = Math.min(100, Math.max(1, countSigFigs(rawStr2) || 1));
             document.getElementById('arithSf1Badge').innerText = `${sf1} Sig Fig${sf1 > 1 ? 's' : ''}`;
             document.getElementById('arithSf2Badge').innerText = `${sf2} Sig Fig${sf2 > 1 ? 's' : ''}`;
 
-            document.getElementById('num1Display').innerHTML = `$$${a1} \\times 10^{${e1}}$$`;
-            document.getElementById('num2Display').innerHTML = `$$${a2} \\times 10^{${e2}}$$`;
+            const dispA1 = rawStr1 !== '' && !isNaN(parsedA1) ? rawStr1 : String(a1);
+            const dispA2 = rawStr2 !== '' && !isNaN(parsedA2) ? rawStr2 : String(a2);
+            document.getElementById('num1Display').innerHTML = `$$${dispA1} \\times 10^{${e1}}$$`;
+            document.getElementById('num2Display').innerHTML = `$$${dispA2} \\times 10^{${e2}}$$`;
 
             const stepsContainer = document.getElementById('arithStepsContainer');
             stepsContainer.innerHTML = '';
@@ -1884,144 +2157,92 @@
             let rawExp = 0;
             let normCoeff = 0;
             let normExp = 0;
-            let sigFigRounded = '';
-            let sfCount = Math.min(sf1, sf2);
+            let sigFigRounded = '0';
+            let sfCount = Math.min(100, Math.max(1, Math.min(sf1, sf2)));
 
-            if (op === '+') {
-                // ADDITION
+            if (op === '+' || op === '-') {
+                const isAdd = op === '+';
+                const opSym = isAdd ? '+' : '-';
                 const eMax = Math.max(e1, e2);
                 const shift1 = eMax - e1;
                 const shift2 = eMax - e2;
-                const a1Adj = a1 / Math.pow(10, shift1);
-                const a2Adj = a2 / Math.pow(10, shift2);
-                rawCoeff = a1Adj + a2Adj;
+                const a1Adj = cleanFloat(a1 / Math.pow(10, shift1), 12);
+                const a2Adj = cleanFloat(a2 / Math.pow(10, shift2), 12);
+                rawCoeff = cleanFloat(isAdd ? (a1Adj + a2Adj) : (a1Adj - a2Adj), 12);
                 rawExp = eMax;
 
-                // Step 1: Alignment
-                let step1Html = `
+                const fmtShift1 = Math.min(12, Math.max(2, shift1 + 2));
+                const fmtShift2 = Math.min(12, Math.max(2, shift2 + 2));
+
+                const step1Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 1: Exponent Matching &amp; Factoring</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
-                            Exponents must be identical before coefficients can be added. Align both terms to the common power of ten ($10^{${eMax}}$):
+                            Align both operands to the shared common power of ten ($10^{${eMax}}$):
                         </p>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$(${a1} \\times 10^{${e1}}) + (${a2} \\times 10^{${e2}}) = (${a1Adj.toFixed(Math.max(2, shift1 + 2))} \\times 10^{${eMax}}) + (${a2Adj.toFixed(Math.max(2, shift2 + 2))} \\times 10^{${eMax}})$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$(${dispA1} \\times 10^{${e1}}) ${opSym} (${dispA2} \\times 10^{${e2}}) = (${a1Adj.toFixed(fmtShift1)} \\times 10^{${eMax}}) ${opSym} (${a2Adj.toFixed(fmtShift2)} \\times 10^{${eMax}})$$
                         </div>
                     </div>
                 `;
 
-                // Step 2: Sum Coefficients
-                let step2Html = `
+                const step2Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
-                        <div class="text-xs font-bold text-accent">Step 2: Add Aligned Coefficients</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$= (${a1Adj} + ${a2Adj}) \\times 10^{${eMax}} = ${rawCoeff} \\times 10^{${eMax}}$$
+                        <div class="text-xs font-bold text-accent">Step 2: ${isAdd ? 'Add' : 'Subtract'} Aligned Coefficients</div>
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$= (${a1Adj} ${opSym} ${a2Adj}) \\times 10^{${eMax}} = ${rawCoeff} \\times 10^{${eMax}}$$
                         </div>
                     </div>
                 `;
 
-                // Normalize
                 if (rawCoeff !== 0) {
                     const shift = Math.floor(Math.log10(Math.abs(rawCoeff)));
-                    normCoeff = rawCoeff / Math.pow(10, shift);
+                    normCoeff = cleanFloat(rawCoeff / Math.pow(10, shift), 12);
                     normExp = rawExp + shift;
                 } else {
                     normCoeff = 0;
                     normExp = 0;
                 }
 
-                // Step 3: Normalization
-                let step3Html = `
+                const step3Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 3: Normalize to Canonical Range ($1 \\le |a| < 10$)</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$${normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$${normCoeff === 0 ? '0' : normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
                         </div>
                     </div>
                 `;
 
-                // Significant Figures for Addition: governed by fewest decimal places relative to common exponent
-                const decPlaces1 = (document.getElementById('num1Coeff').value.split('.')[1] || '').length;
-                const decPlaces2 = (document.getElementById('num2Coeff').value.split('.')[1] || '').length;
-                const leastPreciseDec = Math.max(e1 - decPlaces1, e2 - decPlaces2);
-                const allowedDec = normExp - leastPreciseDec;
-                const roundedNumber = allowedDec >= 0 ? normCoeff.toFixed(Math.min(8, allowedDec)) : normCoeff.toPrecision(Math.max(1, normExp - leastPreciseDec + 1));
-                sigFigRounded = roundedNumber;
+                if (normCoeff === 0) {
+                    sigFigRounded = '0';
+                    sfCount = 1;
+                } else {
+                    const decPlaces1 = (rawStr1.split('.')[1] || '').length;
+                    const decPlaces2 = (rawStr2.split('.')[1] || '').length;
+                    const leastPreciseDec = Math.max(e1 - decPlaces1, e2 - decPlaces2);
+                    const allowedDec = normExp - leastPreciseDec;
+                    if (allowedDec >= 0) {
+                        let candidate = normCoeff.toFixed(Math.min(12, allowedDec));
+                        if (Math.abs(parseFloat(candidate)) >= 10) {
+                            normExp += 1;
+                            candidate = (normCoeff / 10).toFixed(Math.min(12, allowedDec + 1));
+                        }
+                        sigFigRounded = candidate;
+                    } else {
+                        const roundedObj = roundNormalizedCoeff(normCoeff, normExp, normExp - leastPreciseDec + 1);
+                        sigFigRounded = roundedObj.coeffStr;
+                        normExp = roundedObj.exp;
+                    }
+                    sfCount = Math.max(1, countSigFigs(sigFigRounded) || 1);
+                }
 
-                let step4Html = `
+                const step4Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Step 4: Significant Figures &amp; Rounding</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
                             Governed by the fewest decimal places under the aligned exponent scale. Final rounded representation:
                         </p>
-                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1">
-                            $$${sigFigRounded} \\times 10^{${normExp}}$$
-                        </div>
-                    </div>
-                `;
-
-                stepsContainer.innerHTML = step1Html + step2Html + step3Html + step4Html;
-
-            } else if (op === '-') {
-                // SUBTRACTION
-                const eMax = Math.max(e1, e2);
-                const shift1 = eMax - e1;
-                const shift2 = eMax - e2;
-                const a1Adj = a1 / Math.pow(10, shift1);
-                const a2Adj = a2 / Math.pow(10, shift2);
-                rawCoeff = a1Adj - a2Adj;
-                rawExp = eMax;
-
-                let step1Html = `
-                    <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
-                        <div class="text-xs font-bold text-accent">Step 1: Exponent Matching &amp; Factoring</div>
-                        <p class="text-xs text-sub-light dark:text-sub-dark">
-                            Align both operands to shared common exponent ($10^{${eMax}}$):
-                        </p>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$(${a1} \\times 10^{${e1}}) - (${a2} \\times 10^{${e2}}) = (${a1Adj.toFixed(Math.max(2, shift1 + 2))} \\times 10^{${eMax}}) - (${a2Adj.toFixed(Math.max(2, shift2 + 2))} \\times 10^{${eMax}})$$
-                        </div>
-                    </div>
-                `;
-
-                let step2Html = `
-                    <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
-                        <div class="text-xs font-bold text-accent">Step 2: Subtract Aligned Coefficients</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$= (${a1Adj} - ${a2Adj}) \\times 10^{${eMax}} = ${rawCoeff} \\times 10^{${eMax}}$$
-                        </div>
-                    </div>
-                `;
-
-                if (rawCoeff !== 0) {
-                    const shift = Math.floor(Math.log10(Math.abs(rawCoeff)));
-                    normCoeff = rawCoeff / Math.pow(10, shift);
-                    normExp = rawExp + shift;
-                } else {
-                    normCoeff = 0;
-                    normExp = 0;
-                }
-
-                let step3Html = `
-                    <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
-                        <div class="text-xs font-bold text-accent">Step 3: Canonical Normalization</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$${normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
-                        </div>
-                    </div>
-                `;
-
-                const decPlaces1 = (document.getElementById('num1Coeff').value.split('.')[1] || '').length;
-                const decPlaces2 = (document.getElementById('num2Coeff').value.split('.')[1] || '').length;
-                const leastPreciseDec = Math.max(e1 - decPlaces1, e2 - decPlaces2);
-                const allowedDec = normExp - leastPreciseDec;
-                const roundedNumber = allowedDec >= 0 ? normCoeff.toFixed(Math.min(8, allowedDec)) : normCoeff.toPrecision(Math.max(1, normExp - leastPreciseDec + 1));
-                sigFigRounded = roundedNumber;
-
-                let step4Html = `
-                    <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
-                        <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Step 4: Significant Figures &amp; Rounding</div>
-                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1">
+                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1 overflow-x-auto">
                             $$${sigFigRounded} \\times 10^{${normExp}}$$
                         </div>
                     </div>
@@ -2030,26 +2251,25 @@
                 stepsContainer.innerHTML = step1Html + step2Html + step3Html + step4Html;
 
             } else if (op === '*') {
-                // MULTIPLICATION
-                rawCoeff = a1 * a2;
+                rawCoeff = cleanFloat(a1 * a2, 12);
                 rawExp = e1 + e2;
 
-                let step1Html = `
+                const step1Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 1: Group Coefficients &amp; Add Exponents</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
                             By the product law of exponents ($10^a \\times 10^b = 10^{a+b}$), group numbers into coefficients and powers:
                         </p>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$(${a1} \\times 10^{${e1}}) \\times (${a2} \\times 10^{${e2}}) = (${a1} \\times ${a2}) \\times 10^{${e1} + (${e2})}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$(${dispA1} \\times 10^{${e1}}) \\times (${dispA2} \\times 10^{${e2}}) = (${dispA1} \\times ${dispA2}) \\times 10^{${e1} + (${e2})}$$
                         </div>
                     </div>
                 `;
 
-                let step2Html = `
+                const step2Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 2: Compute Intermediate Product</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
                             $$= ${rawCoeff} \\times 10^{${rawExp}}$$
                         </div>
                     </div>
@@ -2057,31 +2277,33 @@
 
                 if (rawCoeff !== 0) {
                     const shift = Math.floor(Math.log10(Math.abs(rawCoeff)));
-                    normCoeff = rawCoeff / Math.pow(10, shift);
+                    normCoeff = cleanFloat(rawCoeff / Math.pow(10, shift), 12);
                     normExp = rawExp + shift;
                 } else {
                     normCoeff = 0;
                     normExp = 0;
                 }
 
-                let step3Html = `
+                const step3Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 3: Coefficient Normalization</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$${normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$${normCoeff === 0 ? '0' : normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
                         </div>
                     </div>
                 `;
 
-                sigFigRounded = normCoeff.toPrecision(sfCount);
+                const roundedObj = roundNormalizedCoeff(normCoeff, normExp, sfCount);
+                sigFigRounded = roundedObj.coeffStr;
+                normExp = roundedObj.exp;
 
-                let step4Html = `
+                const step4Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Step 4: Rounding to Least Significant Figures (${sfCount})</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
-                            $N_1$ has ${sf1} sig figs; $N_2$ has ${sf2} sig figs. Result is limited to $\\min(${sf1}, ${sf2}) = ${sfCount}$ significant figures:
+                            $N_1$ has ${sf1} sig fig${sf1 > 1 ? 's' : ''}; $N_2$ has ${sf2} sig fig${sf2 > 1 ? 's' : ''}. Result is limited to $\\min(${sf1}, ${sf2}) = ${sfCount}$ significant figures:
                         </p>
-                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1">
+                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1 overflow-x-auto">
                             $$${sigFigRounded} \\times 10^{${normExp}}$$
                         </div>
                     </div>
@@ -2090,67 +2312,83 @@
                 stepsContainer.innerHTML = step1Html + step2Html + step3Html + step4Html;
 
             } else if (op === '/') {
-                // DIVISION
                 if (a2 === 0) {
                     stepsContainer.innerHTML = `
                         <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs">
                             <strong>Division by Zero Error:</strong> Division by zero is undefined in real arithmetic. Please provide a non-zero divisor ($a_2 \\ne 0$).
                         </div>
                     `;
+                    document.getElementById('arithOutSciMath').innerHTML = '$$\\text{Undefined}$$';
+                    document.getElementById('arithOutSciText').value = 'Undefined';
+                    document.getElementById('arithRawDisplay').innerText = 'Undefined';
+                    document.getElementById('arithSfResultBadge').innerText = 'Undefined (Divisor = 0)';
+                    document.getElementById('arithOutEng').innerText = 'Undefined';
+                    document.getElementById('arithOutE').innerText = 'NaN';
+                    document.getElementById('arithOutSi').innerText = 'Undefined';
+                    document.getElementById('arithOutDec').innerText = 'Undefined';
+                    document.getElementById('floatSciDisplay').innerText = 'Undefined';
+                    document.getElementById('floatEngDisplay').innerText = 'Undefined';
+                    document.getElementById('floatSiDisplay').innerText = 'Undefined';
+
+                    updatePrintView();
+                    syncUrlState();
+                    renderMath(['num1Display', 'num2Display', 'arithOutSciMath', 'arithStepsContainer']);
                     return;
                 }
 
-                rawCoeff = a1 / a2;
+                rawCoeff = cleanFloat(a1 / a2, 12);
                 rawExp = e1 - e2;
 
-                let step1Html = `
+                const step1Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 1: Separate Coefficients &amp; Subtract Exponents</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
                             By the quotient law of exponents ($10^a / 10^b = 10^{a-b}$):
                         </p>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$\\frac{${a1} \\times 10^{${e1}}}{${a2} \\times 10^{${e2}}} = \\left(\\frac{${a1}}{${a2}}\ \\right) \\times 10^{${e1} - (${e2})}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$\\frac{${dispA1} \\times 10^{${e1}}}{${dispA2} \\times 10^{${e2}}} = \\left(\\frac{${dispA1}}{${dispA2}}\\right) \\times 10^{${e1} - (${e2})}$$
                         </div>
                     </div>
                 `;
 
-                let step2Html = `
+                const step2Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 2: Compute Intermediate Quotient</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$= ${rawCoeff.toFixed(6)} \\times 10^{${rawExp}}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$= ${rawCoeff === 0 ? '0' : rawCoeff.toFixed(6)} \\times 10^{${rawExp}}$$
                         </div>
                     </div>
                 `;
 
                 if (rawCoeff !== 0) {
                     const shift = Math.floor(Math.log10(Math.abs(rawCoeff)));
-                    normCoeff = rawCoeff / Math.pow(10, shift);
+                    normCoeff = cleanFloat(rawCoeff / Math.pow(10, shift), 12);
                     normExp = rawExp + shift;
                 } else {
                     normCoeff = 0;
                     normExp = 0;
                 }
 
-                let step3Html = `
+                const step3Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-accent">Step 3: Canonical Normalization</div>
-                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1">
-                            $$${normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
+                        <div class="font-mono text-xs text-text-light dark:text-text-dark pt-1 overflow-x-auto">
+                            $$${normCoeff === 0 ? '0' : normCoeff.toFixed(4)} \\times 10^{${normExp}}$$
                         </div>
                     </div>
                 `;
 
-                sigFigRounded = normCoeff.toPrecision(sfCount);
+                const roundedObj = roundNormalizedCoeff(normCoeff, normExp, sfCount);
+                sigFigRounded = roundedObj.coeffStr;
+                normExp = roundedObj.exp;
 
-                let step4Html = `
+                const step4Html = `
                     <div class="p-3.5 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-border-light dark:border-border-dark space-y-1">
                         <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Step 4: Rounding to Lowest Significant Figures (${sfCount})</div>
                         <p class="text-xs text-sub-light dark:text-sub-dark">
-                            $N_1$ has ${sf1} sig figs; $N_2$ has ${sf2} sig figs. Output limited to ${sfCount} significant digits:
+                            $N_1$ has ${sf1} sig fig${sf1 > 1 ? 's' : ''}; $N_2$ has ${sf2} sig fig${sf2 > 1 ? 's' : ''}. Output limited to ${sfCount} significant digits:
                         </p>
-                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1">
+                        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 pt-1 overflow-x-auto">
                             $$${sigFigRounded} \\times 10^{${normExp}}$$
                         </div>
                     </div>
@@ -2163,20 +2401,21 @@
             const finalDisplayMath = `$$${sigFigRounded} \\times 10^{${normExp}}$$`;
             document.getElementById('arithOutSciMath').innerHTML = finalDisplayMath;
             document.getElementById('arithOutSciText').value = `${sigFigRounded} x 10^${normExp}`;
-            document.getElementById('arithRawDisplay').innerText = `${normCoeff.toFixed(6)} × 10^${normExp}`;
-            document.getElementById('arithSfResultBadge').innerText = `${sfCount} Significant Figures`;
+            document.getElementById('arithRawDisplay').innerText = `${normCoeff === 0 ? '0' : normCoeff.toFixed(6)} × 10^${normExp}`;
+            document.getElementById('arithSfResultBadge').innerText = `${sfCount} Significant Figure${sfCount > 1 ? 's' : ''}`;
 
-            // Secondary Formats
+            // Secondary Formats (using string sigFigRounded + normExp for exact decimal expansion)
             const eng = toEngineeringNotation(parseFloat(sigFigRounded), normExp);
             document.getElementById('arithOutEng').innerText = `${eng.coeff} × 10^${eng.exp}`;
-            
+
             const signE = normExp >= 0 ? '+' : '';
             document.getElementById('arithOutE').innerText = `${sigFigRounded}e${signE}${normExp}`;
 
             const prefix = getSiPrefix(eng.exp);
             let siText = '';
             if (prefix && prefix.name !== '(none)') {
-                siText = `${eng.coeff} ${prefix.name} (${prefix.symbol})`;
+                const pName = prefix.name.charAt(0).toUpperCase() + prefix.name.slice(1);
+                siText = `${eng.coeff} ${pName} (${prefix.symbol})`;
             } else if (prefix && prefix.name === '(none)') {
                 siText = `${eng.coeff} (Base)`;
             } else {
@@ -2184,15 +2423,17 @@
             }
             document.getElementById('arithOutSi').innerText = siText;
 
-            const decStr = toDecimalString(parseFloat(sigFigRounded), normExp);
+            const decStr = toDecimalString(sigFigRounded, normExp);
             document.getElementById('arithOutDec').innerText = decStr;
 
-            // Floating Bar
+            // Floating Bar & Print Report Live Sync
             document.getElementById('floatSciDisplay').innerText = `${sigFigRounded} × 10^${normExp}`;
             document.getElementById('floatEngDisplay').innerText = `${eng.coeff} × 10^${eng.exp}`;
             document.getElementById('floatSiDisplay').innerText = siText;
 
-            renderMath();
+            updatePrintView();
+            syncUrlState();
+            renderMath(['num1Display', 'num2Display', 'arithOutSciMath', 'arithStepsContainer']);
         }
 
         // Build SI Prefix Table
@@ -2203,7 +2444,7 @@
             SI_PREFIX_DATA.forEach(row => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-canvas-light/50 dark:hover:bg-canvas-dark/50 transition-colors';
-                
+
                 let decRepr = '';
                 if (row.exp >= 0 && row.exp <= 6) {
                     decRepr = Math.pow(10, row.exp).toLocaleString('en-US');
@@ -2229,7 +2470,8 @@
 
         // Update Print Dossier
         function updatePrintView() {
-            document.getElementById('printTimestamp').innerText = new Date().toLocaleString();
+            const tsEl = document.getElementById('printTimestamp');
+            if (tsEl) tsEl.innerText = new Date().toLocaleString();
             if (state.appMode === 'converter') {
                 document.getElementById('printScientific').innerText = document.getElementById('convOutScientificText').value;
                 document.getElementById('printEngineering').innerText = document.getElementById('convOutEngText').value;
@@ -2250,7 +2492,9 @@
         // Initialize on DOM Ready
         document.addEventListener('DOMContentLoaded', () => {
             buildSiPrefixTable();
-            runConverter();
+            if (!loadStateFromUrl()) {
+                runConverter('smart');
+            }
         });
     </script>
 
