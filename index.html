@@ -64,9 +64,55 @@
     </script>
 
     <style>
+        html, body { overflow-x: clip; max-width: 100%; }
         input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth animated category pills & sliding highlight */
+        #categoryTabsContainer {
+            position: relative;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            user-select: none;
+        }
+        #categoryTabsContainer .cat-filter-btn {
+            position: relative;
+            z-index: 1;
+            transition: color 0.25s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        #categoryTabsContainer .cat-filter-btn:hover {
+            transform: translateY(-1px);
+        }
+        #categoryTabsContainer .cat-filter-btn:active {
+            transform: scale(0.97);
+        }
+        #categoryTabsContainer .cat-filter-btn span:last-child {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        #catActiveGlider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 0;
+            width: 0;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.38);
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+        }
+        .cat-scroll-btn {
+            transition: opacity 0.2s ease, transform 0.18s ease, background-color 0.18s ease;
+        }
+        .cat-scroll-btn:hover {
+            transform: scale(1.08);
+        }
+        .cat-scroll-btn:active {
+            transform: scale(0.94);
+        }
         
         .calc-card {
             transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -653,12 +699,19 @@
 
         <!-- Sticky Interactive Filter Pills Carousel -->
         <section id="directorySection" class="sticky top-16 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-y border-slate-200 dark:border-slate-800 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth scroll-fade-mask" id="categoryTabsContainer">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+                <div class="relative flex items-center gap-1.5">
+                    <button type="button" id="catScrollLeft" onclick="scrollCategoryBar(-260)" aria-label="Scroll categories left"
+                            class="cat-scroll-btn hidden sm:flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-sm hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer opacity-0 pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+
+                    <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-1 flex-1 min-w-0 cursor-grab active:cursor-grabbing" id="categoryTabsContainer">
+                        <div id="catActiveGlider" aria-hidden="true"></div>
                     <button type="button" onclick="filterByCategory('ALL')" id="catBtn_ALL"
                             class="cat-filter-btn active shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm">
                         <span>All Calculators</span>
-                        <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px]">207</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-white/25 text-white text-[10px] font-bold">207</span>
                     </button>
                     <button type="button" onclick="filterByCategory('Financial')" id="catBtn_Financial"
                             class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
@@ -704,6 +757,12 @@
                             class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
                         <span>🎲 Lifestyle</span>
                         <span class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px]">14</span>
+                    </button>
+                    </div>
+
+                    <button type="button" id="catScrollRight" onclick="scrollCategoryBar(260)" aria-label="Scroll categories right"
+                            class="cat-scroll-btn hidden sm:flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-sm hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
             </div>
@@ -958,7 +1017,13 @@
             document.querySelectorAll('.cat-filter-btn').forEach(btn => {
                 btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
                 btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                const badge = btn.querySelector('span:last-child');
+                if (badge) {
+                    badge.classList.remove('bg-white/25', 'text-white');
+                    badge.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                }
             });
+            moveCategoryGlider(null);
 
             renderCalculators();
             document.getElementById('directorySection').scrollIntoView({ behavior: 'smooth' });
@@ -1070,16 +1135,108 @@
             });
         }
 
+        function moveCategoryGlider(targetBtn) {
+            const container = document.getElementById('categoryTabsContainer');
+            const glider = document.getElementById('catActiveGlider');
+            if (!container || !glider) return;
+            if (!targetBtn) {
+                glider.style.opacity = '0';
+                return;
+            }
+            glider.style.width = targetBtn.offsetWidth + 'px';
+            glider.style.height = targetBtn.offsetHeight + 'px';
+            glider.style.transform = `translate3d(${targetBtn.offsetLeft}px, ${targetBtn.offsetTop}px, 0)`;
+            glider.style.opacity = '1';
+        }
+
+        function updateCategoryScrollButtons() {
+            const c = document.getElementById('categoryTabsContainer');
+            const leftBtn = document.getElementById('catScrollLeft');
+            const rightBtn = document.getElementById('catScrollRight');
+            if (!c || !leftBtn || !rightBtn) return;
+            const atStart = c.scrollLeft <= 4;
+            const atEnd = c.scrollLeft + c.clientWidth >= c.scrollWidth - 4;
+            leftBtn.style.opacity = atStart ? '0' : '1';
+            leftBtn.style.pointerEvents = atStart ? 'none' : 'auto';
+            rightBtn.style.opacity = atEnd ? '0' : '1';
+            rightBtn.style.pointerEvents = atEnd ? 'none' : 'auto';
+        }
+
+        function scrollCategoryBar(delta) {
+            const c = document.getElementById('categoryTabsContainer');
+            if (c) c.scrollBy({ left: delta, behavior: 'smooth' });
+        }
+
+        function initCategoryCarouselMotion() {
+            const c = document.getElementById('categoryTabsContainer');
+            if (!c) return;
+
+            c.addEventListener('scroll', updateCategoryScrollButtons, { passive: true });
+            window.addEventListener('resize', () => {
+                updateCategoryScrollButtons();
+                const active = c.querySelector('.cat-filter-btn[data-active="true"]') || document.getElementById('catBtn_ALL');
+                moveCategoryGlider(active);
+            });
+
+            // Smooth horizontal scroll using mouse wheel when hovering the bar
+            c.addEventListener('wheel', (e) => {
+                if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.preventDefault();
+                    c.scrollLeft += e.deltaY * 1.1;
+                }
+            }, { passive: false });
+
+            // Smooth pointer drag-to-scroll on desktop
+            let isDown = false, startX = 0, scrollStart = 0, dragged = false;
+            c.addEventListener('mousedown', (e) => {
+                isDown = true; dragged = false;
+                startX = e.pageX - c.offsetLeft;
+                scrollStart = c.scrollLeft;
+            });
+            window.addEventListener('mouseup', () => { isDown = false; });
+            c.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const x = e.pageX - c.offsetLeft;
+                const walk = x - startX;
+                if (Math.abs(walk) > 6) dragged = true;
+                c.scrollLeft = scrollStart - walk;
+            });
+            c.addEventListener('click', (e) => {
+                if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+            }, true);
+
+            // Position glider cleanly on initial load
+            const initialActive = document.getElementById('catBtn_' + activeCategory.replace(/[^a-zA-Z]/g, '')) || document.getElementById('catBtn_ALL');
+            syncCategoryButtonsUI(activeCategory);
+            requestAnimationFrame(() => {
+                moveCategoryGlider(initialActive);
+                updateCategoryScrollButtons();
+            });
+        }
+
         function syncCategoryButtonsUI(cat) {
             document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.removeAttribute('data-active');
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm', 'bg-transparent');
                 btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                const badge = btn.querySelector('span:last-child');
+                if (badge) {
+                    badge.classList.remove('bg-white/25', 'text-white');
+                    badge.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                }
             });
             const btnId = 'catBtn_' + cat.replace(/[^a-zA-Z]/g, '');
             const targetBtn = document.getElementById(btnId);
             if (targetBtn) {
+                targetBtn.setAttribute('data-active', 'true');
                 targetBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
-                targetBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+                targetBtn.classList.add('bg-transparent', 'text-white');
+                const activeBadge = targetBtn.querySelector('span:last-child');
+                if (activeBadge) {
+                    activeBadge.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                    activeBadge.classList.add('bg-white/25', 'text-white');
+                }
+                moveCategoryGlider(targetBtn);
             }
         }
 
@@ -1427,6 +1584,7 @@
         // Initial Setup
         document.addEventListener('DOMContentLoaded', () => {
             setViewMode(viewMode);
+            initCategoryCarouselMotion();
             
             // Auto filter by URL query parameters (e.g. ?q=Mortgage or ?cat=Financial)
             const urlParams = new URLSearchParams(window.location.search);
