@@ -1072,7 +1072,40 @@ main > *, .grid > * { min-width: 0; }
             
             const curr = currencySelect.value;
             const vals = {};
-            inputs.forEach(el => vals[el.id] = parseFloat(el.value) || 0);
+            const requiredLabels = {
+                currentAge: 'Current Age',
+                targetAge: 'Target Retirement Age',
+                currentSavings: 'Current Savings',
+                monthlyContrib: 'Monthly Contribution',
+                preRetReturn: 'Pre-Retirement Return',
+                inflationRate: 'Inflation Rate',
+                postRetExpenses: 'Post-Retirement Annual Expenses'
+            };
+            let errEl = document.getElementById('retirement-validation-msg');
+            if (!errEl && outTargetEgg && outTargetEgg.parentElement) {
+                errEl = document.createElement('p');
+                errEl.id = 'retirement-validation-msg';
+                errEl.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1 hidden';
+                outTargetEgg.parentElement.appendChild(errEl);
+            }
+            for (const el of inputs) {
+                const raw = (el.value || '').trim();
+                const parsed = raw === '' ? NaN : parseFloat(raw);
+                if (!Number.isFinite(parsed)) {
+                    shimmerEls.forEach(s => s.classList.remove('is-calculating'));
+                    if (errEl) {
+                        const label = requiredLabels[el.id] || el.id;
+                        errEl.textContent = `Please enter a valid number for ${label}.`;
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                vals[el.id] = parsed;
+            }
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
 
             const yearsToRetirement = Math.max(0, vals.targetAge - vals.currentAge);
             const monthsToRetirement = yearsToRetirement * 12;
