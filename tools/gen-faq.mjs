@@ -129,8 +129,15 @@ for (const f of files) {
     try {
       const obj = JSON.parse(sm[1]);
       if (obj['@type'] === 'FAQPage') {
-        existingFaqMatch = { fullMatch: sm[0], index: sm.index, body: sm[1], obj };
+        existingFaqMatch = { fullMatch: sm[0], index: sm.index, body: sm[1], obj, isGraph: false };
         break;
+      }
+      if (Array.isArray(obj['@graph'])) {
+        const gi = obj['@graph'].findIndex((n) => n && n['@type'] === 'FAQPage');
+        if (gi !== -1) {
+          existingFaqMatch = { fullMatch: sm[0], index: sm.index, body: sm[1], obj: obj['@graph'][gi], wrapper: obj, graphIndex: gi, isGraph: true };
+          break;
+        }
       }
     } catch {}
   }
@@ -158,7 +165,12 @@ for (const f of files) {
     }
 
     const eol = html.includes('\r\n') ? '\r\n' : '\n';
-    const replacement = `<script type="application/ld+json">${eol}${desiredJson.replace(/\n/g, eol)}${eol}</script>`;
+    let outObj = desired;
+    if (existingFaqMatch.isGraph) {
+      existingFaqMatch.wrapper['@graph'][existingFaqMatch.graphIndex].mainEntity = desired.mainEntity;
+      outObj = existingFaqMatch.wrapper;
+    }
+    const replacement = `<script type="application/ld+json">${eol}${JSON.stringify(outObj, null, 2).replace(/\n/g, eol)}${eol}</script>`;
     const next = html.slice(0, existingFaqMatch.index) + replacement + html.slice(existingFaqMatch.index + existingFaqMatch.fullMatch.length);
     fs.writeFileSync(full, next, 'utf8');
     updated.push({ file: f, action: 'updated', count: pairs.length });
